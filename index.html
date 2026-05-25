@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GOAT 考证馆 - 界面预览</title>
+<style>
+/* ===== Design System ===== */
+:root {
+  --primary-50: #EFF6FF; --primary-100: #DBEAFE; --primary-400: #3B82F6;
+  --primary-500: #2563EB; --primary-600: #1D4ED8; --primary-700: #1E40AF;
+  --accent-50: #FFF7ED; --accent-100: #FFEDD5; --accent-500: #F97316; --accent-600: #EA580C;
+  --neutral-50: #F8FAFC; --neutral-100: #F1F5F9; --neutral-200: #E2E8F0; --neutral-300: #CBD5E1;
+  --neutral-400: #94A3B8; --neutral-500: #64748B; --neutral-600: #475569; --neutral-700: #334155;
+  --neutral-800: #1E293B; --neutral-900: #0F172A; --white: #FFFFFF;
+  --success: #10B981; --success-light: #ECFDF5;
+  --warning: #F59E0B; --warning-light: #FFFBEB;
+  --error: #EF4444; --error-light: #FEF2F2;
+  --wechat: #07C160;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-xxl: 24px; --radius-full: 9999px;
+  --spacing-xs: 4px; --spacing-sm: 8px; --spacing-md: 12px; --spacing-lg: 16px; --spacing-xl: 20px; --spacing-xxl: 24px; --spacing-xxxl: 32px;
+  --font-h1: 700 24px/32px -apple-system, system-ui, sans-serif;
+  --font-h2: 600 20px/28px -apple-system, system-ui, sans-serif;
+  --font-h3: 600 16px/24px -apple-system, system-ui, sans-serif;
+  --font-body: 400 15px/22px -apple-system, system-ui, sans-serif;
+  --font-caption: 400 13px/18px -apple-system, system-ui, sans-serif;
+  --font-small: 400 11px/16px -apple-system, system-ui, sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,system-ui,sans-serif; background:#0F172A; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; }
+
+/* ===== Phone Frame ===== */
+.phone-frame { width:390px; height:844px; background:var(--neutral-50); border-radius:40px; overflow:hidden; position:relative; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.status-bar { height:54px; background:var(--white); display:flex; align-items:flex-end; justify-content:center; padding-bottom:8px; font:var(--font-caption); color:var(--neutral-900); font-weight:600; }
+.screen { flex:1; overflow-y:auto; background:var(--neutral-50); }
+.screen::-webkit-scrollbar { display:none; }
+
+/* ===== Bottom Tab Bar ===== */
+.tab-bar { height:56px; background:var(--white); display:flex; border-top:1px solid var(--neutral-200); position:absolute; bottom:0; left:0; right:0; z-index:100; }
+.tab-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; border:none; background:none; font:var(--font-small); color:var(--neutral-400); transition:color .2s; }
+.tab-item.active { color:var(--primary-500); }
+.tab-icon { font-size:22px; }
+
+/* ===== Page Container ===== */
+.page { display:none; flex-direction:column; height:calc(844px - 54px - 56px); overflow-y:auto; }
+.page.active { display:flex; }
+.page-content { flex:1; overflow-y:auto; padding-bottom:var(--spacing-xxxl); }
+
+/* ===== Components ===== */
+.btn { display:flex; align-items:center; justify-content:center; gap:var(--spacing-sm); border:none; cursor:pointer; font-weight:600; transition:opacity .2s; }
+.btn:active { opacity:.8; }
+.btn-primary { background:var(--primary-500); color:var(--white); }
+.btn-secondary { background:var(--primary-100); color:var(--primary-700); }
+.btn-outline { background:transparent; color:var(--primary-600); border:1px solid var(--primary-300); }
+.btn-ghost { background:transparent; color:var(--neutral-600); }
+.btn-wechat { background:var(--wechat); color:var(--white); }
+.btn-sm { height:32px; padding:0 12px; font-size:13px; border-radius:var(--radius-full); }
+.btn-md { height:44px; padding:0 16px; font-size:15px; border-radius:var(--radius-full); }
+.btn-lg { height:52px; padding:0 24px; font-size:16px; border-radius:var(--radius-full); }
+.btn-block { width:100%; }
+
+.card { background:var(--white); border-radius:var(--radius-lg); padding:var(--spacing-lg); box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.card-outlined { border:1px solid var(--neutral-200); box-shadow:none; }
+.card-flat { background:var(--neutral-50); box-shadow:none; }
+
+.badge { display:inline-flex; padding:2px 6px; border-radius:var(--radius-sm); font:600 11px/16px -apple-system,system-ui,sans-serif; }
+.badge-primary { background:var(--primary-100); color:var(--primary-700); }
+.badge-accent { background:var(--accent-100); color:var(--accent-600); }
+.badge-neutral { background:var(--neutral-100); color:var(--neutral-600); }
+.badge-success { background:var(--success-light); color:var(--success); }
+.badge-warning { background:var(--warning-light); color:var(--warning); }
+.badge-md { padding:4px 10px; font:500 13px/18px -apple-system,system-ui,sans-serif; }
+
+.tag { display:inline-flex; padding:6px 12px; border-radius:var(--radius-full); background:var(--neutral-100); color:var(--neutral-600); font:var(--font-caption); cursor:pointer; white-space:nowrap; }
+.tag.active { background:var(--primary-500); color:var(--white); }
+
+.search-bar { display:flex; align-items:center; height:40px; background:var(--neutral-100); border-radius:var(--radius-full); padding:0 12px; gap:8px; }
+.search-bar input { flex:1; border:none; background:none; font:var(--font-body); color:var(--neutral-900); outline:none; }
+.search-bar input::placeholder { color:var(--neutral-400); }
+
+.avatar { width:40px; height:40px; border-radius:50%; background:var(--primary-100); display:flex; align-items:center; justify-content:center; color:var(--primary-500); font-weight:600; font-size:16px; flex-shrink:0; }
+
+.stars { display:flex; gap:1px; color:#F59E0B; font-size:14px; }
+
+.section-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--spacing-md); }
+.section-title h2 { font:var(--font-h2); color:var(--neutral-900); }
+.section-title a { font:var(--font-caption); color:var(--primary-500); cursor:pointer; }
+
+.hscroll { display:flex; gap:var(--spacing-md); overflow-x:auto; padding-bottom:4px; }
+.hscroll::-webkit-scrollbar { display:none; }
+
+/* ===== Page Transitions ===== */
+.slide-in { animation: slideIn .3s ease-out; }
+@keyframes slideIn { from { transform:translateX(30px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+/* ===== Sub-page ===== */
+.sub-page { display:none; position:absolute; top:0; left:0; right:0; bottom:0; background:var(--neutral-50); z-index:200; flex-direction:column; }
+.sub-page.open { display:flex; }
+.sub-header { background:var(--white); padding:54px 16px 12px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--neutral-200); }
+.sub-header .back { cursor:pointer; color:var(--neutral-600); font-size:22px; background:none; border:none; }
+.sub-header .title { flex:1; font:var(--font-h3); color:var(--neutral-900); }
+.sub-body { flex:1; overflow-y:auto; padding:var(--spacing-lg); }
+
+/* ===== Demo navigation ===== */
+.header-row { display:flex; align-items:center; padding:12px 16px; background:var(--white); gap:12px; }
+.header-row .search-bar { flex:1; }
+.icon-btn { width:40px; height:40px; border-radius:50%; background:var(--neutral-100); display:flex; align-items:center; justify-content:center; cursor:pointer; border:none; color:var(--neutral-600); font-size:20px; }
+
+/* Quick entry grid */
+.quick-entry { display:flex; justify-content:space-around; padding:0 16px; }
+.quick-entry .item { display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; }
+.quick-entry .item .icon { width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+.quick-entry .item .label { font:var(--font-small); color:var(--neutral-700); }
+
+/* Banner */
+.banner { height:140px; border-radius:var(--radius-xl); padding:20px; display:flex; flex-direction:column; justify-content:space-between; margin:0 16px; cursor:pointer; }
+.banner h2 { font:var(--font-h2); }
+.banner p { font:var(--font-caption); opacity:.8; }
+
+/* Cert card */
+.cert-card { width:160px; background:var(--white); border-radius:var(--radius-lg); padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.05); flex-shrink:0; }
+.cert-card .icon-box { width:40px; height:40px; border-radius:12px; background:var(--primary-100); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--primary-500); }
+.cert-card h3 { font:var(--font-h3); color:var(--neutral-900); margin:8px 0 2px; }
+
+/* Inst card */
+.inst-card { background:var(--white); border-radius:var(--radius-lg); padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.05); margin-bottom:12px; cursor:pointer; }
+
+/* Post card */
+.post-card { background:var(--white); border-radius:var(--radius-lg); padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.05); margin-bottom:12px; }
+
+/* Profile section */
+.menu-item { display:flex; align-items:center; padding:16px; gap:12px; cursor:pointer; background:var(--white); }
+.menu-item:hover { background:var(--neutral-50); }
+.menu-item .menu-icon { width:36px; height:36px; border-radius:8px; background:var(--primary-50); display:flex; align-items:center; justify-content:center; color:var(--primary-500); font-size:18px; }
+.menu-item .menu-label { flex:1; font:var(--font-body); color:var(--neutral-800); }
+.menu-item .menu-value { font:var(--font-caption); color:var(--neutral-400); }
+.menu-item .menu-arrow { color:var(--neutral-300); }
+
+/* Chat bubble */
+.chat-bubble { max-width:75%; padding:12px 16px; border-radius:var(--radius-xl); font:var(--font-body); line-height:22px; }
+.chat-mine { background:var(--primary-500); color:var(--white); border-bottom-right-radius:4px; }
+.chat-theirs { background:var(--white); color:var(--neutral-800); border-bottom-left-radius:4px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+
+/* Calendar */
+.cal-dot { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:var(--font-caption); }
+
+/* Check-in circle */
+.timer-circle { width:120px; height:120px; border-radius:50%; border:3px solid var(--white); display:flex; align-items:center; justify-content:center; color:var(--white); font-size:44px; cursor:pointer; background:rgba(255,255,255,.15); }
+
+.fab { position:absolute; right:16px; bottom:80px; width:56px; height:56px; border-radius:50%; background:var(--primary-500); color:var(--white); display:flex; align-items:center; justify-content:center; font-size:24px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,.4); z-index:50; border:none; }
+
+.text-muted { color:var(--neutral-500); }
+.text-primary { color:var(--primary-500); }
+.text-accent { color:var(--accent-500); }
+.gap-xs { gap:4px; } .gap-sm { gap:8px; } .gap-md { gap:12px; } .gap-lg { gap:16px; } .gap-xl { gap:20px; } .gap-xxl { gap:24px; }
+.flex { display:flex; } .flex-col { flex-direction:column; } .flex-1 { flex:1; }
+.items-center { align-items:center; } .justify-between { justify-content:space-between; }
+.w-full { width:100%; } .text-center { text-align:center; }
+.p-lg { padding:16px; } .px-lg { padding-left:16px; padding-right:16px; } .py-lg { padding-top:16px; padding-bottom:16px; }
+.mt-lg { margin-top:16px; } .mb-lg { margin-bottom:16px; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="phoneFrame">
+  <!-- Status Bar -->
+  <div class="status-bar" style="position:relative;z-index:300;">9:41 &nbsp; GOAT 考证馆</div>
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="homePage">
+    <div class="header-row">
+      <div class="search-bar flex-1"><span style="color:var(--neutral-400);font-size:14px;">🔍 搜索证书、机构...</span></div>
+      <button class="icon-btn" onclick="switchTab('messages')">🔔</button>
+    </div>
+    <div class="page-content" style="gap:24px;padding-top:12px;">
+      <!-- Banner -->
+      <div class="banner" style="background:var(--primary-700);color:white;">
+        <div>
+          <h2>2025 CFA 备考指南</h2>
+          <p>限时领取免费备考资料</p>
+        </div>
+        <div class="flex gap-xs">
+          <div style="width:20px;height:6px;border-radius:3px;background:white;"></div>
+          <div style="width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);"></div>
+          <div style="width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4);"></div>
+        </div>
+      </div>
+
+      <!-- Quick Entry -->
+      <div class="quick-entry">
+        <div class="item" onclick="openSubPage('recommendPage')"><div class="icon" style="background:var(--primary-100);color:var(--primary-500);">✨</div><span class="label">智能推荐</span></div>
+        <div class="item" onclick="switchTab('institutions')"><div class="icon" style="background:#FFF7ED;color:var(--accent-500);">🏆</div><span class="label">机构榜单</span></div>
+        <div class="item" onclick="switchTab('consult')"><div class="icon" style="background:#F3E8FF;color:#8B5CF6;">💬</div><span class="label">学长咨询</span></div>
+        <div class="item" onclick="openSubPage('checkinPage')"><div class="icon" style="background:var(--success-light);color:var(--success);">✅</div><span class="label">学习打卡</span></div>
+      </div>
+
+      <!-- AI Recommend -->
+      <div style="padding:0 16px;">
+        <div class="section-title"><h2>✨ 为你推荐</h2><a>基于你的专业推荐</a></div>
+        <div class="hscroll">
+          <div class="cert-card" onclick="openSubPage('certDetailPage')">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div class="icon-box">📈</div>
+              <span class="badge badge-accent">匹配度 95%</span>
+            </div>
+            <h3>注册会计师 CPA</h3>
+            <p style="font:var(--font-caption);color:var(--neutral-500);">财会行业黄金证书，就业面广</p>
+            <div style="height:4px;background:var(--neutral-200);border-radius:2px;margin-top:8px;"><div style="height:100%;width:95%;background:var(--primary-500);border-radius:2px;"></div></div>
+          </div>
+          <div class="cert-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div class="icon-box">📊</div>
+              <span class="badge badge-accent">匹配度 88%</span>
+            </div>
+            <h3>CFA 特许金融分析师</h3>
+            <p style="font:var(--font-caption);color:var(--neutral-500);">金融行业敲门砖，含金量高</p>
+            <div style="height:4px;background:var(--neutral-200);border-radius:2px;margin-top:8px;"><div style="height:100%;width:88%;background:var(--primary-500);border-radius:2px;"></div></div>
+          </div>
+          <div class="cert-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div class="icon-box">💻</div>
+              <span class="badge badge-accent">匹配度 82%</span>
+            </div>
+            <h3>计算机二级</h3>
+            <p style="font:var(--font-caption);color:var(--neutral-500);">IT 基础认证，提升竞争力</p>
+            <div style="height:4px;background:var(--neutral-200);border-radius:2px;margin-top:8px;"><div style="height:100%;width:82%;background:var(--primary-500);border-radius:2px;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hot Certificates -->
+      <div style="padding:0 16px;">
+        <div class="section-title"><h2>🔥 热门证书</h2><a>查看全部</a></div>
+        <div class="hscroll">
+          <div class="cert-card"><div class="icon-box">📋</div><span class="badge badge-primary" style="margin-top:8px;">高级</span><h3>CPA</h3><p style="font:var(--font-caption);color:var(--neutral-500);">注册会计师</p><span class="badge badge-neutral">金融财会</span><div style="display:flex;justify-content:space-between;margin-top:8px;"><span style="font:var(--font-small);color:var(--neutral-500);">考试月: 8月</span><span style="font:var(--font-small);color:var(--accent-500);">🔥 98热度</span></div></div>
+          <div class="cert-card"><div class="icon-box">📊</div><span class="badge badge-primary" style="margin-top:8px;">高级</span><h3>CFA</h3><p style="font:var(--font-caption);color:var(--neutral-500);">特许金融分析师</p><span class="badge badge-neutral">金融财会</span><div style="display:flex;justify-content:space-between;margin-top:8px;"><span style="font:var(--font-small);color:var(--neutral-500);">考试月: 6/12月</span><span style="font:var(--font-small);color:var(--accent-500);">🔥 95热度</span></div></div>
+          <div class="cert-card"><div class="icon-box">🖥️</div><span class="badge badge-primary" style="margin-top:8px;">初级</span><h3>NCRE</h3><p style="font:var(--font-caption);color:var(--neutral-500);">计算机等级考试</p><span class="badge badge-neutral">IT互联网</span><div style="display:flex;justify-content:space-between;margin-top:8px;"><span style="font:var(--font-small);color:var(--neutral-500);">考试月: 3/9月</span><span style="font:var(--font-small);color:var(--accent-500);">🔥 90热度</span></div></div>
+          <div class="cert-card"><div class="icon-box">📝</div><span class="badge badge-primary" style="margin-top:8px;">入门</span><h3>CET-4</h3><p style="font:var(--font-caption);color:var(--neutral-500);">大学英语四级</p><span class="badge badge-neutral">外语</span><div style="display:flex;justify-content:space-between;margin-top:8px;"><span style="font:var(--font-small);color:var(--neutral-500);">考试月: 6/12月</span><span style="font:var(--font-small);color:var(--accent-500);">🔥 99热度</span></div></div>
+        </div>
+      </div>
+
+      <!-- Recommended Institutions -->
+      <div style="padding:0 16px;">
+        <div class="section-title"><h2>🏅 推荐机构</h2><a onclick="switchTab('institutions')">查看全部</a></div>
+        <div class="inst-card" onclick="openSubPage('instDetailPage')">
+          <div class="flex gap-md">
+            <div style="width:48px;height:48px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:22px;">🏢</div>
+            <div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">高顿教育</h3><div class="flex items-center gap-xs"><span class="stars">★★★★★</span><span style="font:var(--font-small);color:var(--neutral-500);">4.8 (3280条评价)</span></div></div>
+            <div style="text-align:right;"><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥2980</span><br><span style="font:var(--font-small);color:var(--neutral-400);">均价</span></div>
+          </div>
+          <div class="flex gap-xs" style="margin-top:12px;"><span class="badge badge-neutral">CFA</span><span class="badge badge-neutral">CPA</span><span class="badge badge-neutral">ACCA</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-small);color:var(--neutral-500);">📍 1.2km</span><span class="badge badge-accent">¥2980 起</span></div>
+        </div>
+        <div class="inst-card">
+          <div class="flex gap-md">
+            <div style="width:48px;height:48px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:22px;">🏫</div>
+            <div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">中华会计网校</h3><div class="flex items-center gap-xs"><span class="stars">★★★★★</span><span style="font:var(--font-small);color:var(--neutral-500);">4.7 (5620条评价)</span></div></div>
+            <div style="text-align:right;"><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥1880</span><br><span style="font:var(--font-small);color:var(--neutral-400);">均价</span></div>
+          </div>
+          <div class="flex gap-xs" style="margin-top:12px;"><span class="badge badge-neutral">CPA</span><span class="badge badge-neutral">会计职称</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-small);color:var(--neutral-500);">📍 2.5km</span><span class="badge badge-accent">¥1880 起</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTITUTIONS PAGE -->
+  <div class="page" id="institutionsPage">
+    <div class="header-row">
+      <div class="search-bar flex-1"><span style="color:var(--neutral-400);font-size:14px;">🔍 搜索机构名称...</span></div>
+      <button class="icon-btn">⚙️</button>
+    </div>
+    <div style="background:var(--white);padding:0 16px 12px;border-bottom:1px solid var(--neutral-200);">
+      <div class="flex gap-xl" style="margin-bottom:8px;">
+        <span style="font:500 13px sans-serif;color:var(--primary-500);cursor:pointer;">证书类型 ▾</span>
+        <span style="font:500 13px sans-serif;color:var(--neutral-500);cursor:pointer;">价格 ▾</span>
+        <span style="font:500 13px sans-serif;color:var(--neutral-500);cursor:pointer;">排序 ▾</span>
+      </div>
+      <div class="flex gap-sm" style="overflow-x:auto;">
+        <span class="tag active">全部</span><span class="tag">金融财会</span><span class="tag">IT互联网</span><span class="tag">外语</span><span class="tag">公务员</span><span class="tag">法律</span><span class="tag">教师</span>
+      </div>
+    </div>
+    <div class="page-content p-lg">
+      <div class="inst-card" onclick="openSubPage('instDetailPage')">
+        <div class="flex gap-md">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:22px;">🏢</div>
+          <div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">高顿教育</h3><span class="stars">★★★★★</span> <span style="font:var(--font-small);color:var(--neutral-500);">4.8 (3280条)</span></div>
+          <div style="text-align:right;"><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥2980</span></div>
+        </div>
+        <div class="flex gap-xs" style="margin-top:12px;"><span class="badge badge-neutral">CFA</span><span class="badge badge-neutral">CPA</span><span class="badge badge-neutral">ACCA</span><span class="badge badge-neutral">FRM</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-small);color:var(--neutral-500);">📍 1.2km</span><span class="badge badge-accent">¥2980 起</span></div>
+      </div>
+      <div class="inst-card">
+        <div class="flex gap-md">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:22px;">🏫</div>
+          <div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">中华会计网校</h3><span class="stars">★★★★★</span> <span style="font:var(--font-small);color:var(--neutral-500);">4.7 (5620条)</span></div>
+          <div style="text-align:right;"><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥1880</span></div>
+        </div>
+        <div class="flex gap-xs" style="margin-top:12px;"><span class="badge badge-neutral">CPA</span><span class="badge badge-neutral">会计职称</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-small);color:var(--neutral-500);">📍 2.5km</span><span class="badge badge-accent">¥1880 起</span></div>
+      </div>
+      <div class="inst-card">
+        <div class="flex gap-md">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:22px;">📚</div>
+          <div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">新东方在线</h3><span class="stars">★★★★★</span> <span style="font:var(--font-small);color:var(--neutral-500);">4.6 (8900条)</span></div>
+          <div style="text-align:right;"><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥880</span></div>
+        </div>
+        <div class="flex gap-xs" style="margin-top:12px;"><span class="badge badge-neutral">四六级</span><span class="badge badge-neutral">考研英语</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-small);color:var(--neutral-500);">📍 0.8km</span><span class="badge badge-accent">¥880 起</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSULTATION PAGE -->
+  <div class="page" id="consultPage">
+    <div class="header-row">
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);flex:1;">一对一咨询</h2>
+      <button class="icon-btn">❓</button>
+    </div>
+    <div style="background:var(--white);padding:0 16px 12px;border-bottom:1px solid var(--neutral-200);">
+      <div class="search-bar" style="margin-bottom:12px;"><span style="color:var(--neutral-400);font-size:14px;">🔍 搜索咨询师...</span></div>
+      <div class="flex gap-xl">
+        <span style="font:500 15px sans-serif;color:var(--primary-500);border-bottom:2px solid var(--primary-500);padding-bottom:8px;cursor:pointer;">学长学姐</span>
+        <span style="font:400 15px sans-serif;color:var(--neutral-500);cursor:pointer;">行业专家</span>
+      </div>
+    </div>
+    <div class="page-content p-lg">
+      <div class="card" style="margin-bottom:12px;cursor:pointer;" onclick="openSubPage('chatPage')">
+        <div class="flex gap-md">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:26px;">👤</div>
+          <div class="flex-1">
+            <div class="flex items-center gap-sm"><h3 style="font:var(--font-h3);color:var(--neutral-900);">学长张明</h3><span style="color:#F59E0B;">★</span><span style="font:var(--font-small);color:var(--neutral-500);">4.9</span></div>
+            <p style="font:var(--font-caption);color:var(--neutral-500);">上海财经大学 · 会计学</p>
+            <div class="flex gap-xs" style="margin-top:4px;"><span class="badge badge-neutral">CPA</span><span class="badge badge-neutral">ACCA</span></div>
+          </div>
+        </div>
+        <p style="font:var(--font-body);color:var(--neutral-600);margin-top:12px;">CPA一年过四门，乐于分享备考经验</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);">
+          <span style="font:var(--font-small);color:var(--neutral-500);">🎓 已帮助 128 人</span>
+          <span><span style="font:var(--font-h3);color:var(--accent-500);">¥50</span><span style="font:var(--font-small);color:var(--neutral-400);">/次</span></span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px;cursor:pointer;" onclick="openSubPage('chatPage')">
+        <div class="flex gap-md">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:26px;">👩</div>
+          <div class="flex-1">
+            <div class="flex items-center gap-sm"><h3 style="font:var(--font-h3);color:var(--neutral-900);">学姐李婷</h3><span style="color:#F59E0B;">★</span><span style="font:var(--font-small);color:var(--neutral-500);">4.8</span></div>
+            <p style="font:var(--font-caption);color:var(--neutral-500);">复旦大学 · 金融学</p>
+            <div class="flex gap-xs" style="margin-top:4px;"><span class="badge badge-neutral">CFA</span><span class="badge badge-neutral">FRM</span></div>
+          </div>
+        </div>
+        <p style="font:var(--font-body);color:var(--neutral-600);margin-top:12px;">CFA三级通过，金融行业实习经验丰富</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);">
+          <span style="font:var(--font-small);color:var(--neutral-500);">🎓 已帮助 96 人</span>
+          <span><span style="font:var(--font-h3);color:var(--accent-500);">¥60</span><span style="font:var(--font-small);color:var(--neutral-400);">/次</span></span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px;cursor:pointer;" onclick="openSubPage('chatPage')">
+        <div class="flex gap-md">
+          <div style="width:56px;height:56px;border-radius:16px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:26px;">👨‍💻</div>
+          <div class="flex-1">
+            <div class="flex items-center gap-sm"><h3 style="font:var(--font-h3);color:var(--neutral-900);">学长王浩</h3><span style="color:#F59E0B;">★</span><span style="font:var(--font-small);color:var(--neutral-500);">4.7</span></div>
+            <p style="font:var(--font-caption);color:var(--neutral-500);">浙江大学 · 计算机</p>
+            <div class="flex gap-xs" style="margin-top:4px;"><span class="badge badge-neutral">计算机等级</span><span class="badge badge-neutral">软考</span></div>
+          </div>
+        </div>
+        <p style="font:var(--font-body);color:var(--neutral-600);margin-top:12px;">BAT实习经历，计算机考试一次过</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);">
+          <span style="font:var(--font-small);color:var(--neutral-500);">🎓 已帮助 85 人</span>
+          <span><span style="font:var(--font-h3);color:var(--accent-500);">¥40</span><span style="font:var(--font-small);color:var(--neutral-400);">/次</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMUNITY PAGE -->
+  <div class="page" id="communityPage">
+    <div class="header-row">
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);flex:1;">学习社区</h2>
+      <span onclick="switchTab('consult')" style="display:flex;align-items:center;gap:4px;background:var(--primary-50);padding:6px 12px;border-radius:var(--radius-full);font:var(--font-small);color:var(--primary-600);cursor:pointer;">👥 学习小组</span>
+    </div>
+    <div style="background:var(--white);padding:0 16px 12px;border-bottom:1px solid var(--neutral-200);">
+      <div class="search-bar" style="margin-bottom:12px;"><span style="color:var(--neutral-400);font-size:14px;">🔍 搜索帖子内容...</span></div>
+      <div class="flex gap-sm" style="overflow-x:auto;">
+        <span class="tag active">全部</span><span class="tag">CPA</span><span class="tag">CFA</span><span class="tag">四六级</span><span class="tag">考研</span><span class="tag">计算机</span><span class="tag">教资</span><span class="tag">法考</span>
+      </div>
+    </div>
+    <div class="page-content p-lg" style="position:relative;">
+      <div class="post-card" onclick="openSubPage('postDetailPage')" style="cursor:pointer;">
+        <div class="flex items-center gap-sm">
+          <div class="avatar">李</div>
+          <div class="flex-1"><span style="font:500 13px sans-serif;color:var(--neutral-800);">会计小李</span><br><span style="font:var(--font-small);color:var(--neutral-400);">2小时前</span></div>
+          <span class="badge badge-neutral">#CPA</span>
+        </div>
+        <h3 style="font:var(--font-h3);color:var(--neutral-900);margin-top:12px;">CPA备考经验分享，一年过四门不是梦</h3>
+        <p style="font:var(--font-body);color:var(--neutral-600);margin-top:4px;">从零开始准备CPA，用了8个月时间通过了会计、审计、财管和税法四门...</p>
+        <div class="flex gap-xs" style="margin-top:8px;">
+          <div style="width:92px;height:100px;border-radius:8px;background:var(--neutral-200);"></div>
+          <div style="width:92px;height:100px;border-radius:8px;background:var(--neutral-200);"></div>
+          <div style="width:92px;height:100px;border-radius:8px;background:var(--neutral-200);"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);">
+          <span style="font:var(--font-small);color:var(--neutral-500);">❤️ 234</span>
+          <span style="font:var(--font-small);color:var(--neutral-500);">💬 56</span>
+          <span style="font:var(--font-small);color:var(--neutral-400);">🔗 分享</span>
+        </div>
+      </div>
+      <div class="post-card">
+        <div class="flex items-center gap-sm">
+          <div class="avatar">金</div>
+          <div class="flex-1"><span style="font:500 13px sans-serif;color:var(--neutral-800);">金融小张</span><br><span style="font:var(--font-small);color:var(--neutral-400);">4小时前</span></div>
+          <span class="badge badge-neutral">#CFA</span>
+        </div>
+        <h3 style="font:var(--font-h3);color:var(--neutral-900);margin-top:12px;">CFA一级考试攻略，这些坑千万别踩</h3>
+        <p style="font:var(--font-body);color:var(--neutral-600);margin-top:4px;">刚刚通过了CFA一级考试，分享一下备考过程中遇到的一些坑和注意事项...</p>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);">
+          <span style="font:var(--font-small);color:var(--neutral-500);">❤️ 189</span>
+          <span style="font:var(--font-small);color:var(--neutral-500);">💬 42</span>
+          <span style="font:var(--font-small);color:var(--neutral-400);">🔗 分享</span>
+        </div>
+      </div>
+      <div class="post-card">
+        <div class="flex items-center gap-sm">
+          <div class="avatar">王</div>
+          <div class="flex-1"><span style="font:500 13px sans-serif;color:var(--neutral-800);">考研党小王</span><br><span style="font:var(--font-small);color:var(--neutral-400);">昨天</span></div>
+          <span class="badge badge-neutral">#四六级</span>
+        </div>
+        <h3 style="font:var(--font-h3);color:var(--neutral-900);margin-top:12px;">四六级600+高分学姐的经验贴</h3>
+        <p style="font:var(--font-body);color:var(--neutral-600);margin-top:4px;">四级628，六级612，来分享一下我的备考方法...</p>
+        <div style="display:flex;gap:xs;margin-top:8px;">
+          <div style="width:92px;height:100px;border-radius:8px;background:var(--neutral-200);"></div>
+          <div style="width:92px;height:100px;border-radius:8px;background:var(--neutral-200);"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);">
+          <span style="font:var(--font-small);color:var(--neutral-500);">❤️ 567</span>
+          <span style="font:var(--font-small);color:var(--neutral-500);">💬 123</span>
+          <span style="font:var(--font-small);color:var(--neutral-400);">🔗 分享</span>
+        </div>
+      </div>
+      <button class="fab" onclick="openSubPage('createPostPage')">✏️</button>
+    </div>
+  </div>
+
+  <!-- MESSAGES PAGE -->
+  <div class="page" id="messagesPage">
+    <div class="header-row"><h2 style="font:var(--font-h2);color:var(--neutral-900);">消息</h2></div>
+    <div class="page-content">
+      <div class="p-lg">
+        <p style="font:500 13px sans-serif;color:var(--neutral-500);margin-bottom:12px;">互动消息</p>
+        <div style="display:flex;align-items:center;padding:12px 0;gap:12px;background:var(--primary-50);margin:0 -16px;padding-left:16px;padding-right:16px;border-radius:8px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);">❤️</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">学习达人</span><span style="font:var(--font-body);color:var(--neutral-600);"> 点赞了你的帖子</span><br><span style="font:var(--font-caption);color:var(--neutral-500);">"CPA备考经验分享"</span></div>
+          <div style="text-align:right;"><span style="font:var(--font-small);color:var(--neutral-400);">5分钟前</span><br><div style="width:8px;height:8px;border-radius:50%;background:var(--error);margin-left:auto;"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;padding:12px 0;gap:12px;background:var(--primary-50);margin:4px -16px 0;padding-left:16px;padding-right:16px;border-radius:8px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);">💬</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">金融小张</span><span style="font:var(--font-body);color:var(--neutral-600);"> 评论了你的帖子</span><br><span style="font:var(--font-caption);color:var(--neutral-500);">"写得很好，收藏了"</span></div>
+          <div style="text-align:right;"><span style="font:var(--font-small);color:var(--neutral-400);">30分钟前</span><br><div style="width:8px;height:8px;border-radius:50%;background:var(--error);margin-left:auto;"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;padding:12px 0;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);">👤</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">考试达人</span><span style="font:var(--font-body);color:var(--neutral-600);"> 关注了你</span></div>
+          <span style="font:var(--font-small);color:var(--neutral-400);">2小时前</span>
+        </div>
+      </div>
+
+      <div class="p-lg" style="padding-top:24px;">
+        <p style="font:500 13px sans-serif;color:var(--neutral-500);margin-bottom:12px;">系统通知</p>
+        <div class="flex items-center gap-md" style="padding:12px 0;">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--accent-50);display:flex;align-items:center;justify-content:center;color:var(--accent-500);">📢</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">系统通知</span><br><span style="font:var(--font-caption);color:var(--neutral-500);">GOAT考证馆2.0版本更新啦！</span></div>
+          <span style="font:var(--font-small);color:var(--neutral-400);">1天前</span>
+        </div>
+        <div class="flex items-center gap-md" style="padding:12px 0;">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--accent-50);display:flex;align-items:center;justify-content:center;color:var(--accent-500);">🎁</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">积分奖励</span><br><span style="font:var(--font-caption);color:var(--neutral-500);">恭喜你获得50积分奖励！</span></div>
+          <span style="font:var(--font-small);color:var(--neutral-400);">2天前</span>
+        </div>
+      </div>
+
+      <div class="p-lg" style="padding-top:24px;">
+        <p style="font:500 13px sans-serif;color:var(--neutral-500);margin-bottom:12px;">私信</p>
+        <div class="flex items-center gap-md" style="padding:12px 0;cursor:pointer;" onclick="openSubPage('chatPage')">
+          <div class="avatar" style="width:48px;height:48px;">张</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">学长张明</span><br><span style="font:var(--font-caption);color:var(--neutral-500);">审计答题模板发给你了</span></div>
+          <div style="text-align:right;"><span style="font:var(--font-small);color:var(--neutral-400);">10:33</span><br><span style="display:inline-flex;min-width:18px;height:18px;border-radius:9px;background:var(--error);color:white;font:600 10px/18px sans-serif;justify-content:center;">2</span></div>
+        </div>
+        <div class="flex items-center gap-md" style="padding:12px 0;cursor:pointer;" onclick="openSubPage('chatPage')">
+          <div class="avatar" style="width:48px;height:48px;">顾</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">高顿教育-顾问</span><br><span style="font:var(--font-caption);color:var(--neutral-500);">CPA全程班下周开课...</span></div>
+          <span style="font:var(--font-small);color:var(--neutral-400);">昨天</span>
+        </div>
+        <div class="flex items-center gap-md" style="padding:12px 0;">
+          <div class="avatar" style="width:48px;height:48px;">学</div>
+          <div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:500;">学习小组-CPA打卡</span><br><span style="font:var(--font-caption);color:var(--neutral-500);">小李: 今天已完成3小时打卡</span></div>
+          <div style="text-align:right;"><span style="font:var(--font-small);color:var(--neutral-400);">昨天</span><br><span style="display:inline-flex;min-width:18px;height:18px;border-radius:9px;background:var(--error);color:white;font:600 10px/18px sans-serif;justify-content:center;">5</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div class="page" id="profilePage">
+    <div class="page-content">
+      <div style="background:var(--primary-500);padding:54px 16px 24px;">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+          <span style="color:white;font-size:20px;cursor:pointer;" onclick="openSubPage('settingsPage')">⚙️</span>
+        </div>
+        <div style="text-align:center;">
+          <div class="avatar" style="width:72px;height:72px;margin:0 auto;font-size:28px;color:var(--primary-500);background:var(--white);position:relative;">
+            张
+            <span style="position:absolute;bottom:-2px;right:-2px;background:var(--accent-500);color:white;font:600 9px sans-serif;padding:1px 4px;border-radius:var(--radius-full);border:2px solid var(--primary-500);">Lv.3</span>
+          </div>
+          <div class="flex items-center justify-center gap-sm" style="margin-top:12px;">
+            <h2 style="font:var(--font-h2);color:var(--white);">张小明</h2>
+            <span class="badge badge-accent" style="background:var(--accent-100);color:var(--accent-600);">金卡会员</span>
+          </div>
+          <p style="font:var(--font-caption);color:var(--primary-200);margin-top:4px;">上海财经大学 · 会计学 · 大三</p>
+        </div>
+        <div style="display:flex;background:rgba(255,255,255,.15);border-radius:16px;padding:16px;margin-top:24px;">
+          <div class="flex-1 text-center" style="cursor:pointer;" onclick="openSubPage('pointsPage')"><div style="font:var(--font-h2);color:var(--white);">1,280</div><div style="font:var(--font-small);color:var(--primary-200);">积分</div></div>
+          <div class="flex-1 text-center"><div style="font:var(--font-h2);color:var(--white);">3</div><div style="font:var(--font-small);color:var(--primary-200);">优惠券</div></div>
+          <div class="flex-1 text-center" style="cursor:pointer;" onclick="openSubPage('checkinPage')"><div style="font:var(--font-h2);color:var(--white);">36天</div><div style="font:var(--font-small);color:var(--primary-200);">学习打卡</div></div>
+        </div>
+      </div>
+
+      <div style="padding:16px;display:flex;flex-direction:column;gap:16px;">
+        <div style="background:var(--white);border-radius:12px;overflow:hidden;">
+          <div class="menu-item" onclick="openSubPage('ordersPage')"><span class="menu-icon">📋</span><span class="menu-label">我的订单</span><span class="menu-value">查看全部</span><span class="menu-arrow">›</span></div>
+          <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+          <div class="menu-item" onclick="switchTab('consult')"><span class="menu-icon">💬</span><span class="menu-label">我的咨询</span><span class="menu-value">2次进行中</span><span class="menu-arrow">›</span></div>
+          <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+          <div class="menu-item" onclick="openSubPage('checkinPage')"><span class="menu-icon">✅</span><span class="menu-label">学习打卡</span><span class="menu-value">已坚持36天</span><span class="menu-arrow">›</span></div>
+          <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+          <div class="menu-item"><span class="menu-icon">🕐</span><span class="menu-label">学习记录</span><span class="menu-value">本周8h</span><span class="menu-arrow">›</span></div>
+        </div>
+
+        <div style="background:var(--white);border-radius:12px;overflow:hidden;">
+          <div class="menu-item" onclick="openSubPage('membershipPage')"><span class="menu-icon">💎</span><span class="menu-label">会员中心</span><span class="menu-value">金卡会员</span><span class="menu-arrow">›</span></div>
+          <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+          <div class="menu-item" onclick="openSubPage('pointsPage')"><span class="menu-icon">🎁</span><span class="menu-label">积分商城</span><span class="menu-value">1280积分</span><span class="menu-arrow">›</span></div>
+        </div>
+
+        <div style="background:var(--white);border-radius:12px;overflow:hidden;">
+          <div class="menu-item"><span class="menu-icon">🔖</span><span class="menu-label">我的收藏</span><span class="menu-arrow">›</span></div>
+          <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+          <div class="menu-item"><span class="menu-icon">👥</span><span class="menu-label">我的学习小组</span><span class="menu-value">2个</span><span class="menu-arrow">›</span></div>
+          <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+          <div class="menu-item"><span class="menu-icon">❓</span><span class="menu-label">帮助与反馈</span><span class="menu-arrow">›</span></div>
+        </div>
+
+        <button onclick="switchTab('home')" style="height:48px;border-radius:12px;background:var(--white);border:1px solid var(--neutral-200);font:var(--font-body);color:var(--neutral-500);cursor:pointer;">退出登录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SUB PAGES ===== -->
+  <!-- Institution Detail -->
+  <div class="sub-page" id="instDetail">
+    <div class="sub-header"><button class="back" onclick="closeSubPage('instDetail')">←</button><span class="title">机构详情</span></div>
+    <div class="sub-body" style="padding:0;">
+      <div style="background:var(--primary-500);padding:56px 16px 24px;">
+        <div class="flex gap-lg items-center">
+          <div style="width:72px;height:72px;border-radius:18px;background:var(--white);display:flex;align-items:center;justify-content:center;color:var(--primary-500);font-size:34px;">🏢</div>
+          <div class="flex-1">
+            <h2 style="font:var(--font-h2);color:var(--white);">高顿教育</h2>
+            <div class="stars" style="margin:4px 0;">★★★★★</div>
+            <span style="font:var(--font-caption);color:var(--primary-200);">4.8 (3280条评价)</span>
+            <div class="flex gap-xs" style="margin-top:8px;"><span class="badge badge-primary">CFA</span><span class="badge badge-primary">CPA</span><span class="badge badge-primary">ACCA</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:16px;">
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="font:var(--font-h3);color:var(--neutral-900);margin-bottom:12px;">机构简介</h3>
+          <p style="font:var(--font-body);color:var(--neutral-600);line-height:24px;">高顿教育成立于2006年，致力于打造完整的"终身财经教育"生态体系。累计服务学员超过100万人。</p>
+          <div class="flex justify-between" style="margin-top:16px;">
+            <div style="text-align:center;"><div style="font:var(--font-h3);color:var(--primary-500);">100w+</div><div style="font:var(--font-small);color:var(--neutral-500);">累计学员</div></div>
+            <div style="text-align:center;"><div style="font:var(--font-h3);color:var(--primary-500);">85%</div><div style="font:var(--font-small);color:var(--neutral-500);">通过率</div></div>
+            <div style="text-align:center;"><div style="font:var(--font-h3);color:var(--primary-500);">18年</div><div style="font:var(--font-small);color:var(--neutral-500);">教学经验</div></div>
+          </div>
+        </div>
+        <h2 style="font:var(--font-h2);color:var(--neutral-900);margin-bottom:12px;">热门课程</h2>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="flex justify-between"><div><h3 style="font:var(--font-h3);color:var(--neutral-900);">CPA 全程班</h3><p style="font:var(--font-small);color:var(--neutral-500);">12个月 · 混合授课 · 3280人已报</p></div><div style="text-align:right;"><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥4,980</span><br><span style="font:var(--font-small);color:var(--neutral-400);text-decoration:line-through;">¥6,980</span></div></div>
+          <div class="flex gap-xs" style="margin-top:8px;"><span class="badge badge-neutral">名师直播</span><span class="badge badge-neutral">1v1答疑</span><span class="badge badge-neutral">真题精讲</span></div>
+        </div>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="flex justify-between"><div><h3 style="font:var(--font-h3);color:var(--neutral-900);">CPA 冲刺班</h3><p style="font:var(--font-small);color:var(--neutral-500);">3个月 · 线上 · 1560人已报</p></div><div style="text-align:right;"><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥2,980</span><br><span style="font:var(--font-small);color:var(--neutral-400);text-decoration:line-through;">¥3,980</span></div></div>
+          <div class="flex gap-xs" style="margin-top:8px;"><span class="badge badge-neutral">考前押题</span><span class="badge badge-neutral">模拟考试</span></div>
+        </div>
+        <h2 style="font:var(--font-h2);color:var(--neutral-900);margin:24px 0 12px;">学员评价</h2>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="flex justify-between items-center"><div class="flex items-center gap-sm"><div class="avatar" style="width:32px;height:32px;font-size:14px;">张</div><span style="font:500 13px sans-serif;color:var(--neutral-800);">张同学</span></div><span class="stars">★★★★★</span></div>
+          <p style="font:var(--font-body);color:var(--neutral-600);margin:8px 0;">老师讲得很清晰，CPA会计这门课跟着学了一遍就通过了。班主任也很负责！</p>
+          <div class="flex gap-xs"><span class="badge badge-neutral">讲解清晰</span><span class="badge badge-neutral">服务好</span></div>
+          <p style="font:var(--font-small);color:var(--neutral-400);margin-top:8px;">2025-01-15</p>
+        </div>
+      </div>
+      <div style="padding:12px 16px 32px;background:var(--white);display:flex;gap:12px;border-top:1px solid var(--neutral-200);">
+        <button class="btn btn-outline btn-md flex-1">在线咨询</button>
+        <button class="btn btn-primary btn-md flex-1" onclick="openSubPage('groupBuyPage')">团购报名</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Buy -->
+  <div class="sub-page" id="groupBuy">
+    <div class="sub-header" style="background:var(--primary-500);border:none;"><button class="back" style="color:var(--white);" onclick="closeSubPage('groupBuy')">←</button><span class="title" style="color:var(--white);">团购报名</span></div>
+    <div style="background:var(--primary-500);padding:0 16px 24px;"><p style="font:var(--font-h1);color:var(--white);">团购报名</p><p style="font:var(--font-caption);color:var(--primary-200);margin-top:4px;">邀请同学一起报名，享超低折扣</p></div>
+    <div class="sub-body">
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);margin-bottom:12px;">选择课程</h2>
+      <div class="card card-outlined" style="margin-bottom:12px;border:2px solid var(--primary-500);">
+        <div class="flex justify-between items-center"><div><h3 style="font:var(--font-h3);color:var(--neutral-900);">CPA 全程班</h3><span style="font:700 20px/28px sans-serif;color:var(--accent-500);margin-right:8px;">¥4,980</span><span style="font:var(--font-small);color:var(--neutral-400);text-decoration:line-through;">¥6,980</span></div><div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--primary-500);background:var(--primary-500);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;">✓</div></div>
+      </div>
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);margin:24px 0 12px;">成团人数</h2>
+      <div class="card">
+        <div class="flex justify-between items-center" style="padding:8px 0;"><div class="flex items-center gap-md"><div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--neutral-300);"></div><span style="font:var(--font-body);color:var(--neutral-900);">2人团</span></div><span class="badge badge-accent badge-md">9.5折</span></div>
+        <div class="flex justify-between items-center" style="padding:8px 0;border-top:1px solid var(--neutral-200);"><div class="flex items-center gap-md"><div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--primary-500);background:var(--primary-500);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;">✓</div><span style="font:var(--font-body);color:var(--neutral-900);">3人团</span></div><span class="badge badge-accent badge-md">8.5折</span></div>
+        <div class="flex justify-between items-center" style="padding:8px 0;border-top:1px solid var(--neutral-200);"><div class="flex items-center gap-md"><div style="width:24px;height:24px;border-radius:50%;border:2px solid var(--neutral-300);"></div><span style="font:var(--font-body);color:var(--neutral-900);">5人团</span></div><span class="badge badge-accent badge-md">7.5折</span></div>
+      </div>
+      <div class="card" style="margin-top:24px;">
+        <h3 style="font:var(--font-h3);color:var(--neutral-900);margin-bottom:12px;">费用明细</h3>
+        <div class="flex justify-between" style="padding:4px 0;"><span style="font:var(--font-body);color:var(--neutral-600);">课程原价</span><span style="font:var(--font-body);color:var(--neutral-900);">¥6,980</span></div>
+        <div class="flex justify-between" style="padding:4px 0;"><span style="font:var(--font-body);color:var(--neutral-600);">团购折扣</span><span style="font:var(--font-body);color:var(--accent-500);">-15%</span></div>
+        <div style="height:1px;background:var(--neutral-200);margin:8px 0;"></div>
+        <div class="flex justify-between"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:600;">到手价</span><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥4,233</span></div>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" style="margin-top:24px;">立即开团</button>
+    </div>
+  </div>
+
+  <!-- Certificate Detail -->
+  <div class="sub-page" id="certDetail">
+    <div class="sub-header" style="background:var(--primary-500);border:none;padding-bottom:24px;"><button class="back" style="color:var(--white);" onclick="closeSubPage('certDetail')">←</button></div>
+    <div style="background:var(--primary-500);padding:0 16px 24px;">
+      <span class="badge badge-primary" style="background:rgba(255,255,255,.2);color:white;font-size:13px;padding:4px 10px;">金融财会 · 高级</span>
+      <h2 style="font:var(--font-h1);color:var(--white);margin-top:8px;">注册会计师 CPA</h2>
+      <p style="font:var(--font-body);color:var(--primary-200);margin-top:4px;">财会行业黄金证书，含金量高、就业面广</p>
+    </div>
+    <div class="sub-body">
+      <div class="card" style="margin-bottom:16px;">
+        <h3 style="font:var(--font-h3);color:var(--neutral-900);margin-bottom:12px;">证书概况</h3>
+        <div class="flex" style="padding:8px 0;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-body);color:var(--neutral-500);width:80px;">考试科目</span><span style="font:var(--font-body);color:var(--neutral-800);flex:1;">会计、审计、财管、经济法、税法、战略</span></div>
+        <div class="flex" style="padding:8px 0;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-body);color:var(--neutral-500);width:80px;">考试时间</span><span style="font:var(--font-body);color:var(--neutral-800);">每年8月</span></div>
+        <div class="flex" style="padding:8px 0;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-body);color:var(--neutral-500);width:80px;">报名费用</span><span style="font:var(--font-body);color:var(--neutral-800);">¥60-100/科</span></div>
+        <div class="flex" style="padding:8px 0;border-top:1px solid var(--neutral-200);"><span style="font:var(--font-body);color:var(--neutral-500);width:80px;">通过率</span><span style="font:var(--font-body);color:var(--neutral-800);">约15-20%</span></div>
+      </div>
+      <div class="card">
+        <h3 style="font:var(--font-h3);color:var(--neutral-900);margin-bottom:12px;">推荐培训机构</h3>
+        <div class="flex gap-md items-center" style="padding:12px 0;"><div style="width:44px;height:44px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);">🏢</div><div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">高顿教育</h3><p style="font:var(--font-small);color:var(--neutral-500);">★ 4.8 · 3280人已报名</p></div><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥4,980</span></div>
+        <div class="flex gap-md items-center" style="padding:12px 0;border-top:1px solid var(--neutral-200);"><div style="width:44px;height:44px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;color:var(--primary-500);">🏫</div><div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">中华会计网校</h3><p style="font:var(--font-small);color:var(--neutral-500);">★ 4.7 · 5620人已报名</p></div><span style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥3,880</span></div>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" style="margin-top:24px;" onclick="switchTab('institutions')">查看推荐机构</button>
+    </div>
+  </div>
+
+  <!-- Smart Recommend -->
+  <div class="sub-page" id="recommendPage">
+    <div class="sub-header"><button class="back" onclick="closeSubPage('recommendPage')">✕</button><span class="title">智能证书推荐</span><div class="flex gap-xs"><div style="width:8px;height:8px;border-radius:50%;background:var(--primary-500);"></div><div style="width:8px;height:8px;border-radius:50%;background:var(--neutral-200);"></div><div style="width:8px;height:8px;border-radius:50%;background:var(--neutral-200);"></div></div></div>
+    <div class="sub-body">
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);">你的专业是？</h2>
+      <p style="font:var(--font-body);color:var(--neutral-500);margin:4px 0 16px;">选择你的专业，我们将为你精准推荐适合的证书</p>
+      <div class="flex gap-sm" style="flex-wrap:wrap;">
+        <span class="tag active">会计学</span><span class="tag">财务管理</span><span class="tag">金融学</span><span class="tag">计算机科学</span><span class="tag">法学</span><span class="tag">英语</span>
+      </div>
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);margin:24px 0 4px;">你目前几年级？</h2>
+      <p style="font:var(--font-body);color:var(--neutral-500);margin-bottom:16px;">不同年级适合考不同类型的证书</p>
+      <div class="flex gap-sm"><span class="tag">大一</span><span class="tag">大二</span><span class="tag active">大三</span><span class="tag">大四</span></div>
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);margin:24px 0 4px;">你的就业方向是？</h2>
+      <p style="font:var(--font-body);color:var(--neutral-500);margin-bottom:16px;">结合就业目标，帮你规划最优考证路径</p>
+      <div class="flex gap-sm" style="flex-wrap:wrap;">
+        <span class="tag active">金融行业</span><span class="tag">互联网/IT</span><span class="tag">法律行业</span><span class="tag">外企/外贸</span>
+      </div>
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);margin:24px 0 12px;">为你推荐以下证书</h2>
+      <div class="hscroll">
+        <div class="cert-card"><div class="icon-box">📈</div><span class="badge badge-accent">匹配95%</span><h3>CPA</h3><p style="font:var(--font-caption);color:var(--neutral-500);">注册会计师</p></div>
+        <div class="cert-card"><div class="icon-box">📊</div><span class="badge badge-accent">匹配88%</span><h3>CFA</h3><p style="font:var(--font-caption);color:var(--neutral-500);">特许金融分析师</p></div>
+        <div class="cert-card"><div class="icon-box">📋</div><span class="badge badge-accent">匹配78%</span><h3>证券从业</h3><p style="font:var(--font-caption);color:var(--neutral-500);">证券从业资格</p></div>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" style="margin-top:24px;">查看完整推荐报告</button>
+    </div>
+  </div>
+
+  <!-- Post Detail -->
+  <div class="sub-page" id="postDetailPage">
+    <div class="sub-header"><button class="back" onclick="closeSubPage('postDetailPage')">←</button><span class="title">帖子详情</span><span style="color:var(--neutral-600);">⋯</span></div>
+    <div class="sub-body">
+      <div class="card">
+        <div class="flex items-center gap-sm"><div class="avatar">李</div><div class="flex-1"><span style="font:500 13px sans-serif;color:var(--neutral-800);">会计小李</span><br><span style="font:var(--font-small);color:var(--neutral-400);">2小时前</span></div><span class="badge badge-neutral">#CPA</span></div>
+        <h2 style="font:var(--font-h2);color:var(--neutral-900);margin-top:12px;">CPA备考经验分享，一年过四门不是梦</h2>
+        <p style="font:var(--font-body);color:var(--neutral-600);line-height:24px;margin-top:8px;">从零开始准备CPA，用了8个月时间通过了会计、审计、财管和税法四门。分享一下我的学习计划和时间安排，希望能帮助到正在备考的同学。首先最重要的是制定合理的学习计划，每门课至少留出2个月的复习时间...</p>
+        <div class="flex justify-between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);">
+          <div class="flex items-center gap-xs" style="cursor:pointer;"><span>🤍</span><span style="font:var(--font-small);color:var(--neutral-500);">234</span></div>
+          <div class="flex items-center gap-xs"><span>💬</span><span style="font:var(--font-small);color:var(--neutral-500);">56</span></div>
+          <div class="flex items-center gap-xs" style="cursor:pointer;"><span>🔖</span><span style="font:var(--font-small);color:var(--neutral-500);">收藏</span></div>
+        </div>
+      </div>
+      <h3 style="font:var(--font-h3);color:var(--neutral-900);margin:16px 0 12px;">评论 (56)</h3>
+      <div class="flex gap-md" style="padding:12px 0;border-bottom:1px solid var(--neutral-200);">
+        <div class="avatar" style="width:36px;height:36px;font-size:14px;">学</div>
+        <div class="flex-1"><div class="flex justify-between"><span style="font:500 13px sans-serif;color:var(--neutral-800);">学习达人</span><span style="font:var(--font-small);color:var(--neutral-400);">3小时前</span></div><p style="font:var(--font-body);color:var(--neutral-600);margin-top:4px;">写得很好，收藏了！请问审计那门课用的是谁的视频？</p><div class="flex gap-lg" style="margin-top:4px;"><span style="font:var(--font-small);color:var(--neutral-400);">🤍 12</span><span style="font:var(--font-small);color:var(--neutral-400);">回复</span></div></div>
+      </div>
+      <div class="flex gap-md" style="padding:12px 0;border-bottom:1px solid var(--neutral-200);">
+        <div class="avatar" style="width:36px;height:36px;font-size:14px;">考</div>
+        <div class="flex-1"><div class="flex justify-between"><span style="font:500 13px sans-serif;color:var(--neutral-800);">考试小能手</span><span style="font:var(--font-small);color:var(--neutral-400);">2小时前</span></div><p style="font:var(--font-body);color:var(--neutral-600);margin-top:4px;">同问，财管的公式太多了，有什么好的记忆方法吗？</p><div class="flex gap-lg" style="margin-top:4px;"><span style="font:var(--font-small);color:var(--neutral-400);">🤍 8</span><span style="font:var(--font-small);color:var(--neutral-400);">回复</span></div></div>
+      </div>
+      <div class="flex gap-md" style="padding:12px 0;">
+        <div class="avatar" style="width:36px;height:36px;font-size:14px;">早</div>
+        <div class="flex-1"><div class="flex justify-between"><span style="font:500 13px sans-serif;color:var(--neutral-800);">早起学习人</span><span style="font:var(--font-small);color:var(--neutral-400);">1小时前</span></div><p style="font:var(--font-body);color:var(--neutral-600);margin-top:4px;">会计这科确实需要多做题，推荐轻松过关1，题目很经典。</p><div class="flex gap-lg" style="margin-top:4px;"><span style="font:var(--font-small);color:var(--neutral-400);">🤍 15</span><span style="font:var(--font-small);color:var(--neutral-400);">回复</span></div></div>
+      </div>
+    </div>
+    <div style="padding:12px 16px 32px;background:var(--white);display:flex;gap:12px;border-top:1px solid var(--neutral-200);align-items:center;">
+      <input placeholder="写下你的评论..." style="flex:1;height:40px;background:var(--neutral-100);border-radius:var(--radius-full);padding:0 16px;font:var(--font-body);border:none;outline:none;">
+      <span style="color:var(--primary-500);font-size:20px;cursor:pointer;">➤</span>
+    </div>
+  </div>
+
+  <!-- Create Post -->
+  <div class="sub-page" id="createPostPage">
+    <div class="sub-header"><button class="back" onclick="closeSubPage('createPostPage')">✕</button><span class="title">发布帖子</span><button class="btn btn-primary btn-sm">发布</button></div>
+    <div class="sub-body">
+      <input placeholder="输入标题..." style="width:100%;padding:16px;background:var(--white);border-radius:12px;font:var(--font-h2);color:var(--neutral-900);border:none;outline:none;margin-bottom:12px;">
+      <textarea placeholder="分享你的考证经验、学习心得..." style="width:100%;height:200px;padding:16px;background:var(--white);border-radius:12px;font:var(--font-body);color:var(--neutral-900);border:none;outline:none;resize:none;line-height:24px;"></textarea>
+      <p style="font:500 13px sans-serif;color:var(--neutral-600);margin:16px 0 8px;">选择话题</p>
+      <div class="flex gap-sm" style="flex-wrap:wrap;">
+        <span class="tag active">CPA</span><span class="tag">CFA</span><span class="tag">四六级</span><span class="tag">考研</span><span class="tag">学习打卡</span><span class="tag">经验分享</span>
+      </div>
+      <div style="height:100px;background:var(--white);border-radius:12px;border:1px dashed var(--neutral-200);display:flex;align-items:center;justify-content:center;margin-top:16px;color:var(--neutral-400);font:var(--font-caption);gap:8px;">🖼️ 添加图片 (最多9张)</div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="sub-page" id="chatPage">
+    <div class="sub-header"><button class="back" onclick="closeSubPage('chatPage')">←</button><div class="avatar" style="width:36px;height:36px;">张</div><div class="flex-1"><span style="font:var(--font-body);color:var(--neutral-900);font-weight:600;">学长张明</span><br><span style="font:var(--font-small);color:var(--success);">在线</span></div><span style="color:var(--neutral-600);">⋯</span></div>
+    <div class="sub-body">
+      <div class="card card-flat" style="text-align:center;margin-bottom:12px;font:var(--font-caption);color:var(--neutral-500);">咨询费用：¥50/次（10分钟）</div>
+      <div class="flex" style="margin-bottom:12px;"><div class="avatar" style="width:32px;height:32px;margin-right:8px;">张</div><div class="chat-bubble chat-theirs">你好！我是张明学长，有什么关于CPA备考的问题可以问我~</div></div>
+      <div class="flex" style="margin-bottom:12px;justify-content:flex-end;"><div class="chat-bubble chat-mine">学长好！我想问一下CPA审计这门课该怎么备考？</div></div>
+      <div class="flex" style="margin-bottom:12px;"><div class="avatar" style="width:32px;height:32px;margin-right:8px;">张</div><div class="chat-bubble chat-theirs">审计这门课确实有难度。建议你先把教材通读一遍，然后重点做真题。我个人推荐用轻松过关1的审计分册，题目很经典。</div></div>
+      <div class="flex" style="margin-bottom:12px;"><div class="avatar" style="width:32px;height:32px;margin-right:8px;">张</div><div class="chat-bubble chat-theirs">另外审计的简答题是有套路的，掌握了答题模板就能拿分。需要的话我可以发一份答题模板给你。</div></div>
+    </div>
+    <div style="padding:12px 16px 32px;background:var(--white);display:flex;gap:12px;align-items:center;border-top:1px solid var(--neutral-200);">
+      <span style="font-size:22px;color:var(--neutral-500);cursor:pointer;">＋</span>
+      <input placeholder="输入消息..." style="flex:1;height:40px;background:var(--neutral-100);border-radius:var(--radius-full);padding:0 16px;font:var(--font-body);border:none;outline:none;">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--primary-500);display:flex;align-items:center;justify-content:center;color:var(--white);cursor:pointer;">➤</div>
+    </div>
+  </div>
+
+  <!-- Check-in -->
+  <div class="sub-page" id="checkinPage">
+    <div class="sub-header" style="background:var(--primary-500);border:none;"><button class="back" style="color:var(--white);" onclick="closeSubPage('checkinPage')">←</button></div>
+    <div style="background:var(--primary-500);padding:0 16px 24px;text-align:center;">
+      <div class="timer-circle" style="cursor:pointer;">▶</div>
+      <p style="font:var(--font-h2);color:var(--white);margin-top:24px;">开始学习打卡</p>
+      <button class="btn btn-secondary btn-lg" style="margin-top:16px;">开始计时</button>
+    </div>
+    <div class="sub-body">
+      <div class="flex gap-md" style="margin-bottom:24px;">
+        <div class="card flex-1" style="text-align:center;"><span style="font-size:20px;">📅</span><div style="font:var(--font-h2);color:var(--neutral-900);margin-top:8px;">36</div><div style="font:var(--font-small);color:var(--neutral-500);">累计打卡</div></div>
+        <div class="card flex-1" style="text-align:center;"><span style="font-size:20px;">⏱️</span><div style="font:var(--font-h2);color:var(--neutral-900);margin-top:8px;">48h</div><div style="font:var(--font-small);color:var(--neutral-500);">累计学习</div></div>
+        <div class="card flex-1" style="text-align:center;"><span style="font-size:20px;">📈</span><div style="font:var(--font-h2);color:var(--neutral-900);margin-top:8px;">8h</div><div style="font:var(--font-small);color:var(--neutral-500);">本周学习</div></div>
+      </div>
+      <div class="card">
+        <div class="flex justify-between items-center" style="margin-bottom:16px;"><h3 style="font:var(--font-h3);color:var(--neutral-900);">2025年1月</h3><div class="flex gap-md"><span>‹</span><span>›</span></div></div>
+        <div class="flex" style="margin-bottom:8px;"><span class="flex-1 text-center" style="font:var(--font-small);color:var(--neutral-400);">日</span><span class="flex-1 text-center" style="font:var(--font-small);color:var(--neutral-400);">一</span><span class="flex-1 text-center" style="font:var(--font-small);color:var(--neutral-400);">二</span><span class="flex-1 text-center" style="font:var(--font-small);color:var(--neutral-400);">三</span><span class="flex-1 text-center" style="font:var(--font-small);color:var(--neutral-400);">四</span><span class="flex-1 text-center" style="font:var(--font-small);color:var(--neutral-400);">五</span><span class="flex-1 text-center" style="font:var(--font-small);color:var(--neutral-400);">六</span></div>
+        <div class="flex" style="flex-wrap:wrap;">
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">1<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">2<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="color:var(--neutral-500);">3</div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">4<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">5<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="color:var(--neutral-500);">6</div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">7<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">8<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="color:var(--neutral-500);">9</div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">10<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">11<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="color:var(--neutral-500);">12</div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">13<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">14<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+        </div>
+        <div class="flex" style="flex-wrap:wrap;">
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="color:var(--neutral-500);">15</div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">16<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">17<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="color:var(--neutral-500);">18</div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;"><div class="cal-dot" style="background:var(--success-light);color:var(--success);">19<span style="position:absolute;bottom:4px;font-size:10px;">✓</span></div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="background:var(--primary-500);color:var(--white);font-weight:700;">20</div></div>
+          <div class="flex-1" style="min-width:14.28%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;"><div class="cal-dot" style="color:var(--neutral-500);">21</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Membership -->
+  <div class="sub-page" id="membershipPage">
+    <div class="sub-header" style="background:var(--primary-500);border:none;"><button class="back" style="color:var(--white);" onclick="closeSubPage('membershipPage')">←</button></div>
+    <div style="background:var(--primary-500);padding:0 16px 24px;">
+      <h2 style="font:var(--font-h1);color:var(--white);">会员中心</h2>
+      <p style="font:var(--font-body);color:var(--primary-200);margin-top:4px;">升级会员，解锁更多考证特权</p>
+    </div>
+    <div class="sub-body">
+      <div class="card" style="margin-bottom:12px;border:2px solid var(--accent-500);">
+        <div class="flex justify-between items-center"><div class="flex items-center gap-sm"><span style="font-size:20px;color:var(--accent-500);">💎</span><h3 style="font:var(--font-h3);color:var(--neutral-900);">金卡会员</h3><span class="badge badge-accent">当前</span></div><div style="text-align:right;"><span style="font:var(--font-h3);color:var(--accent-500);">¥99/年</span><br><span style="font:var(--font-small);color:var(--neutral-400);">或 1000积分</span></div></div>
+        <div class="flex flex-col gap-sm" style="margin-top:12px;">
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">智能证书推荐</span></div>
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">专属咨询折扣</span></div>
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">优先团购</span></div>
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">学习打卡提醒</span></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="flex justify-between items-center"><div class="flex items-center gap-sm"><span style="font-size:20px;color:var(--primary-500);">👑</span><h3 style="font:var(--font-h3);color:var(--neutral-900);">钻石会员</h3></div><div style="text-align:right;"><span style="font:var(--font-h3);color:var(--accent-500);">¥199/年</span></div></div>
+        <div class="flex flex-col gap-sm" style="margin-top:12px;">
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">1v1考证规划</span></div>
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">免费无限次咨询</span></div>
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">机构VIP折扣</span></div>
+          <div class="flex items-center gap-sm"><span style="color:var(--success);">✓</span><span style="font:var(--font-body);color:var(--neutral-700);">所有金卡权益</span></div>
+        </div>
+        <button class="btn btn-primary btn-md btn-block" style="margin-top:12px;">立即升级</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Points -->
+  <div class="sub-page" id="pointsPage">
+    <div class="sub-header" style="background:var(--primary-500);border:none;"><button class="back" style="color:var(--white);" onclick="closeSubPage('pointsPage')">←</button></div>
+    <div style="background:var(--primary-500);padding:0 16px 24px;text-align:center;">
+      <p style="font:var(--font-caption);color:var(--primary-200);">当前积分</p>
+      <div style="font:700 48px/56px sans-serif;color:var(--white);">1,280</div>
+      <div class="flex justify-center gap-md" style="margin-top:16px;">
+        <button class="btn btn-secondary btn-sm">每日签到</button>
+        <button class="btn btn-outline btn-sm" style="color:var(--white);border-color:rgba(255,255,255,.3);">做任务赚积分</button>
+      </div>
+    </div>
+    <div class="sub-body">
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);margin-bottom:12px;">积分兑换</h2>
+      <div class="flex gap-md" style="flex-wrap:wrap;">
+        <div class="card" style="width:calc(50% - 6px);text-align:center;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--primary-50);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;">💬</div>
+          <p style="font:500 13px sans-serif;color:var(--neutral-900);margin-top:8px;">VIP咨询券</p>
+          <p style="font:var(--font-small);color:var(--neutral-500);margin-top:2px;">30分钟专家咨询</p>
+          <span class="badge badge-accent" style="margin-top:8px;">200积分</span>
+        </div>
+        <div class="card" style="width:calc(50% - 6px);text-align:center;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--primary-50);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;">📄</div>
+          <p style="font:500 13px sans-serif;color:var(--neutral-900);margin-top:8px;">真题资料包</p>
+          <p style="font:var(--font-small);color:var(--neutral-500);margin-top:2px;">CPA/CFA历年真题</p>
+          <span class="badge badge-accent" style="margin-top:8px;">100积分</span>
+        </div>
+      </div>
+      <h2 style="font:var(--font-h2);color:var(--neutral-900);margin:24px 0 12px;">积分明细</h2>
+      <div class="card">
+        <div class="flex justify-between items-center" style="padding:12px 0;"><div class="flex items-center gap-sm"><div style="width:32px;height:32px;border-radius:50%;background:var(--success-light);display:flex;align-items:center;justify-content:center;color:var(--success);">＋</div><span style="font:var(--font-body);color:var(--neutral-800);">每日签到</span></div><div style="text-align:right;"><span style="font:var(--font-body);color:var(--success);font-weight:600;">+5</span><br><span style="font:var(--font-small);color:var(--neutral-400);">2025-01-20</span></div></div>
+        <div class="flex justify-between items-center" style="padding:12px 0;border-top:1px solid var(--neutral-200);"><div class="flex items-center gap-sm"><div style="width:32px;height:32px;border-radius:50%;background:var(--success-light);display:flex;align-items:center;justify-content:center;color:var(--success);">＋</div><span style="font:var(--font-body);color:var(--neutral-800);">完成学习打卡</span></div><div style="text-align:right;"><span style="font:var(--font-body);color:var(--success);font-weight:600;">+10</span><br><span style="font:var(--font-small);color:var(--neutral-400);">2025-01-20</span></div></div>
+        <div class="flex justify-between items-center" style="padding:12px 0;border-top:1px solid var(--neutral-200);"><div class="flex items-center gap-sm"><div style="width:32px;height:32px;border-radius:50%;background:var(--error-light);display:flex;align-items:center;justify-content:center;color:var(--error);">−</div><span style="font:var(--font-body);color:var(--neutral-800);">兑换VIP咨询券</span></div><div style="text-align:right;"><span style="font:var(--font-body);color:var(--error);font-weight:600;">-200</span><br><span style="font:var(--font-small);color:var(--neutral-400);">2025-01-17</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders -->
+  <div class="sub-page" id="ordersPage">
+    <div class="sub-header"><button class="back" onclick="closeSubPage('ordersPage')">‹</button><span class="title">我的订单</span></div>
+    <div class="sub-body">
+      <div class="card" style="margin-bottom:12px;">
+        <div class="flex justify-between items-center"><span style="font:var(--font-small);color:var(--neutral-500);">订单号：20250120001</span><span class="badge badge-warning">待支付</span></div>
+        <div class="flex gap-md" style="margin-top:12px;"><div style="width:64px;height:64px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--primary-500);">📖</div><div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">CPA全程班</h3><p style="font:var(--font-caption);color:var(--neutral-500);">高顿教育</p><p style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥4,233</p></div></div>
+        <div class="flex justify-end gap-md" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--neutral-200);"><button class="btn btn-ghost btn-sm">取消订单</button><button class="btn btn-primary btn-sm">去支付</button></div>
+        <p style="font:var(--font-small);color:var(--neutral-400);margin-top:8px;">2025-01-20</p>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="flex justify-between items-center"><span style="font:var(--font-small);color:var(--neutral-500);">订单号：20250115001</span><span class="badge badge-success">已支付</span></div>
+        <div class="flex gap-md" style="margin-top:12px;"><div style="width:64px;height:64px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--primary-500);">📕</div><div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">CFA一级冲刺班</h3><p style="font:var(--font-caption);color:var(--neutral-500);">高顿教育</p><p style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥2,980</p></div></div>
+        <p style="font:var(--font-small);color:var(--neutral-400);margin-top:8px;">2025-01-15</p>
+      </div>
+      <div class="card">
+        <div class="flex justify-between items-center"><span style="font:var(--font-small);color:var(--neutral-500);">订单号：20250102001</span><span class="badge badge-primary">已完成</span></div>
+        <div class="flex gap-md" style="margin-top:12px;"><div style="width:64px;height:64px;border-radius:12px;background:var(--primary-100);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--primary-500);">📗</div><div class="flex-1"><h3 style="font:var(--font-h3);color:var(--neutral-900);">四六级全程班</h3><p style="font:var(--font-caption);color:var(--neutral-500);">新东方在线</p><p style="font:700 20px/28px sans-serif;color:var(--accent-500);">¥680</p></div></div>
+        <p style="font:var(--font-small);color:var(--neutral-400);margin-top:8px;">2025-01-02</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="sub-page" id="settingsPage">
+    <div class="sub-header"><button class="back" onclick="closeSubPage('settingsPage')">‹</button><span class="title">设置</span></div>
+    <div class="sub-body">
+      <div style="background:var(--white);border-radius:12px;overflow:hidden;margin-bottom:16px;">
+        <div class="menu-item"><span class="menu-icon">👤</span><span class="menu-label">个人信息</span><span class="menu-arrow">›</span></div>
+        <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+        <div class="menu-item"><span class="menu-icon">🔐</span><span class="menu-label">账号安全</span><span class="menu-arrow">›</span></div>
+        <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+        <div class="menu-item"><span class="menu-icon">🔔</span><span class="menu-label">消息通知</span><span class="menu-arrow">›</span></div>
+      </div>
+      <div style="background:var(--white);border-radius:12px;overflow:hidden;margin-bottom:16px;">
+        <div class="menu-item"><span class="menu-icon">🌙</span><span class="menu-label">深色模式</span><span class="menu-value">关闭</span><span class="menu-arrow">›</span></div>
+        <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+        <div class="menu-item"><span class="menu-icon">🌐</span><span class="menu-label">语言</span><span class="menu-value">简体中文</span><span class="menu-arrow">›</span></div>
+        <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+        <div class="menu-item"><span class="menu-icon">🗑️</span><span class="menu-label">清除缓存</span><span class="menu-value">12.5MB</span><span class="menu-arrow">›</span></div>
+      </div>
+      <div style="background:var(--white);border-radius:12px;overflow:hidden;">
+        <div class="menu-item"><span class="menu-icon">📄</span><span class="menu-label">用户协议</span><span class="menu-arrow">›</span></div>
+        <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+        <div class="menu-item"><span class="menu-icon">🛡️</span><span class="menu-label">隐私政策</span><span class="menu-arrow">›</span></div>
+        <div style="height:1px;background:var(--neutral-100);margin-left:56px;"></div>
+        <div class="menu-item"><span class="menu-icon">ℹ️</span><span class="menu-label">关于我们</span><span class="menu-value">v2.0.0</span><span class="menu-arrow">›</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="switchTab('home')"><span class="tab-icon">🏠</span><span>首页</span></button>
+    <button class="tab-item" onclick="switchTab('institutions')"><span class="tab-icon">🏢</span><span>机构</span></button>
+    <button class="tab-item" onclick="switchTab('consult')"><span class="tab-icon">💬</span><span>咨询</span></button>
+    <button class="tab-item" onclick="switchTab('community')"><span class="tab-icon">👥</span><span>社区</span></button>
+    <button class="tab-item" onclick="switchTab('profile')"><span class="tab-icon">👤</span><span>我的</span></button>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  // Close any open sub-page
+  document.querySelectorAll('.sub-page.open').forEach(p => p.classList.remove('open'));
+
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+  // Show selected page
+  const pageMap = { home:'homePage', institutions:'institutionsPage', consult:'consultPage', community:'communityPage', messages:'messagesPage', profile:'profilePage' };
+  const targetId = pageMap[tab];
+  if (targetId) document.getElementById(targetId).classList.add('active');
+
+  // Update tab bar
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  const tabLabels = { home:0, institutions:1, consult:2, community:3, messages:3, profile:4 };
+  const idx = tabLabels[tab] !== undefined ? tabLabels[tab] : 0;
+  document.querySelectorAll('.tab-item')[idx]?.classList.add('active');
+}
+
+function openSubPage(id) {
+  const pageMap = {
+    instDetail: 'instDetail', groupBuy: 'groupBuy', certDetail: 'certDetail',
+    recommendPage: 'recommendPage', postDetailPage: 'postDetailPage', createPostPage: 'createPostPage',
+    chatPage: 'chatPage', checkinPage: 'checkinPage', membershipPage: 'membershipPage',
+    pointsPage: 'pointsPage', ordersPage: 'ordersPage', settingsPage: 'settingsPage'
+  };
+  const el = document.getElementById(pageMap[id] || id);
+  if (el) el.classList.add('open');
+}
+
+function closeSubPage(id) {
+  const pageMap = { instDetail:'instDetail', groupBuy:'groupBuy', certDetail:'certDetail',
+    recommendPage:'recommendPage', postDetailPage:'postDetailPage', createPostPage:'createPostPage',
+    chatPage:'chatPage', checkinPage:'checkinPage', membershipPage:'membershipPage',
+    pointsPage:'pointsPage', ordersPage:'ordersPage', settingsPage:'settingsPage' };
+  const el = document.getElementById(pageMap[id] || id);
+  if (el) el.classList.remove('open');
+}
+
+// Handle browser back/forward to close sub-pages
+window.addEventListener('popstate', (e) => {
+  document.querySelectorAll('.sub-page.open').forEach(p => p.classList.remove('open'));
+});
+</script>
+</body>
+</html>
